@@ -112,6 +112,9 @@ Other limits:
   roughly the last month of a busy setup. Archived sessions are left out.
 - A worktree session is listed under its repository.
 - The list refreshes every minute, and each time you open it.
+- In a split view the session opens in the first (leftmost) pane, whichever
+  pane you clicked the chip in. The app's link names a session but not a
+  pane, and the engine gives a mod no other way to switch what a pane shows.
 - The open list is sized to the message box. The engine gives a mod no width
   for that box, so the sizes were measured off screenshots at the app's
   default text size (`BOX_*`, `PANE_*` and `FRAME_*` in `hooks/register.tsx`).
