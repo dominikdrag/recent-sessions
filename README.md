@@ -122,6 +122,12 @@ This one:
 - runs `/usr/bin/open` with a `claude://` link when you pick a session;
 - makes no network requests and writes no files.
 
+On install, Claude Code warns that "a hook may approve or rewrite every tool
+call" and that it could not check what the hook does. It says this of any mod
+that ships a hooks module, because such code is not analysed. This mod hooks
+no tool event: `claude plugin validate` on a checkout lists exactly what it
+hooks and calls.
+
 ## Develop
 
 The mod is one hooks module (`hooks/register.tsx`), one surface module that
