@@ -1,0 +1,32 @@
+{
+  "name": "recent-sessions",
+  "version": "0.1.0",
+  "description": "A floating Recent chip above the Claude desktop app's message box: your latest sessions from every project, with status, one click away.",
+  "author": {
+    "name": "Dominik Drag"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/dominikdrag/recent-sessions",
+  "repository": "https://github.com/dominikdrag/recent-sessions",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "recentCount": {
+      "type": "number",
+      "title": "Sessions per page",
+      "description": "How many rows one page of the floating list holds, and how many the /recent pane lists before Show more.",
+      "default": 10
+    },
+    "perProject": {
+      "type": "number",
+      "title": "Sessions per project",
+      "description": "How many sessions each project lists in the /recent pane before Show more.",
+      "default": 5
+    },
+    "cardColumns": {
+      "type": "number",
+      "title": "List width",
+      "description": "Width of the open floating list in character cells. 0 fits it to the message box.",
+      "default": 0
+    }
+  }
+}
