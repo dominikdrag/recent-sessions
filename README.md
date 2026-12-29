@@ -115,6 +115,11 @@ Other limits:
 - In a split view the session opens in the first (leftmost) pane, whichever
   pane you clicked the chip in. The app's link names a session but not a
   pane, and the engine gives a mod no other way to switch what a pane shows.
+- The app gives the chip two seconds to draw. When the app is busy, for
+  example while it opens a session with a very long transcript, the chip can
+  miss that and the app unmounts it. The chip then shows as dim text for a
+  few seconds and starts again by itself (3 s after the first miss, longer
+  if it keeps missing).
 - The open list is sized to the message box. The engine gives a mod no width
   for that box, so the sizes were measured off screenshots at the app's
   default text size (`BOX_*`, `PANE_*` and `FRAME_*` in `hooks/register.tsx`).

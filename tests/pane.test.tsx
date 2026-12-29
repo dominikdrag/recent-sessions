@@ -1,5 +1,8 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { FsEntry, On } from 'claude-code'
+import type { MockClock } from 'claude-code/testing'
+
+import { FAULT_QUIET_MS, restarter } from '../hooks/restart'
 
 const HOME = '/Users/me'
 const ROOT = `${HOME}/Library/Application Support/Claude/claude-code-sessions`
@@ -95,14 +98,19 @@ const listing = (path: string): FsEntry[] => {
 // it opens.
 const world = (
   on: On,
-): { opened: string[]; reads: { path: string }[]; seat: { isPlaced: boolean } } => {
+): {
+  opened: string[]
+  reads: { path: string }[]
+  seat: { isPlaced: boolean }
+  clock: MockClock
+} => {
   const opened: string[] = []
   const reads: { path: string }[] = []
   // Whether the surface seats the pane: false stands for a view too narrow
   // for a pane nobody asked for.
   const seat = { isPlaced: true }
   mock.env(on, { HOME })
-  mock.clock(on, { now: NOW })
+  const clock = mock.clock(on, { now: NOW })
   on('command.register', () => ({ value: { command: 'recent' } }))
   on('ui.close', () => ({ value: undefined }))
   on('ui.open', () => ({
@@ -146,7 +154,7 @@ const world = (
     }
   })
 
-  return { opened, reads, seat }
+  return { opened, reads, seat, clock }
 }
 
 test('the pane lists sessions from every project and opens one on a press', async ($, on) => {
@@ -384,4 +392,63 @@ test('the switcher is left out where the float has no room', async ($, on) => {
   })
   expect(await ui.find({ type: 'Text', text: 'engine' })).toBeDefined()
   await ui.unmount()
+})
+
+test('a redraw between two reads of the sessions hands the switcher the props it has', async ($, on) => {
+  const { clock } = world(on)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const dock = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await dock.press({ key: 'refresh' })
+  await dock.unmount()
+
+  const ui = await $.ui.mount({ ...BESIDE, surface: 'desktop' })
+  const handed = async (): Promise<string> =>
+    JSON.stringify((await ui.find({ type: 'Client' }))?.props.props)
+  const before = await handed()
+  expect(before).toContain('Session 1')
+
+  // A turn starts twenty seconds on: the cell is drawn again, and the app
+  // has nothing new to ask the switcher's module to draw.
+  await clock.advance(20_000)
+  await ui.redraw({ ...BESIDE.props, isWorking: true })
+  expect(await handed()).toBe(before)
+
+  // The next read of the sessions, a minute after the last, moves the ages.
+  await clock.advance(40_000)
+  await ui.redraw()
+  expect(await handed()).not.toBe(before)
+  await ui.unmount()
+})
+
+test('a switcher that failed rests, then is mounted anew under a new key', () => {
+  const switcher = restarter('switcher')
+  expect(switcher.key()).toBe('switcher')
+  expect(switcher.isResting()).toBe(false)
+
+  // The first failure rests three seconds; while resting, more is not news.
+  expect(switcher.fault('switcher', NOW)).toBe(3_000)
+  expect(switcher.isResting()).toBe(true)
+  expect(switcher.fault('switcher', NOW + 100)).toBeUndefined()
+  switcher.wake()
+  expect(switcher.isResting()).toBe(false)
+  expect(switcher.key()).toBe('switcher:1')
+  expect(switcher.owns('switcher')).toBe(true)
+  expect(switcher.owns('switcher:1')).toBe(true)
+  expect(switcher.owns('other')).toBe(false)
+
+  // A late word about the mount given up changes nothing.
+  expect(switcher.fault('switcher', NOW + 4_000)).toBeUndefined()
+  expect(switcher.isResting()).toBe(false)
+
+  // Failures in a row wait longer each time, up to the longest wait.
+  const waits: (number | undefined)[] = []
+  for (let n = 1; n <= 6; n += 1) {
+    waits.push(switcher.fault(switcher.key(), NOW + n * 5_000))
+    switcher.wake()
+  }
+  expect(waits).toEqual([10_000, 30_000, 60_000, 300_000, 300_000, 300_000])
+  expect(switcher.key()).toBe('switcher:7')
+
+  // One long after the last starts the waits over.
+  expect(switcher.fault('switcher:7', NOW + 30_000 + FAULT_QUIET_MS + 1)).toBe(3_000)
 })

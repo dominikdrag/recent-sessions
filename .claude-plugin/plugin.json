@@ -1,6 +1,6 @@
 {
   "name": "recent-sessions",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A floating Recent chip above the Claude desktop app's message box: your latest sessions from every project, with status, one click away.",
   "author": {
     "name": "Dominik Drag"

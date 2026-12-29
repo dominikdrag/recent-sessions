@@ -4,6 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { SessionRow, SessionStatus } from '../types'
 import { age, byProject, fit, nameOf, parseHead, parseTail, parseWhole, statusOf } from './parse'
 import type { Parsed, Tail } from './parse'
+import { restarter } from './restart'
 import type { SwitcherProps } from './switcher'
 
 const PANE = 'recent-sessions'
@@ -58,6 +59,9 @@ const FRAME_SHIFT = 1.2
 // A sliver of air between the card and the message box under it.
 const CARD_LIFT = 0.3
 const CARD_ROWS = 18
+// What stands in the switcher's place while its module rests after a
+// failure: the closed chip's own words, as plain text.
+const CHIP = ' Recent ▴ '
 
 // Change the tag when a row's fields change: it declines what an earlier
 // version stored, which outlives a reload.
@@ -73,6 +77,13 @@ type Read = { parsed: Parsed; tail: Tail }
 const seen = new Map<string, { mtimeMs: number; read: Read | undefined }>()
 let isScanning = false
 let lastNote = ''
+// When the rows were last read. The switcher's ages count from it and not
+// from the clock, so its props change with the rows alone: every other
+// redraw hands it what it has, and asks nothing of its module.
+let scannedAt = 0
+// Which mount of the switcher's module is drawn, and whether it rests after
+// a failure on the surface.
+const switcher = restarter(SWITCHER)
 const readOne = async ($: EngineInterface, file: string, size: number): Promise<Read | undefined> => {
   const readWhole = async (): Promise<Read | undefined> => {
     const whole = await $.fs.read(file)
@@ -160,6 +171,7 @@ const refresh = async ($: EngineInterface): Promise<void> => {
   isScanning = true
   try {
     const list = await scan($)
+    scannedAt = await $.clock.now()
     // Written even when nothing changed: the write redraws the pane, which
     // keeps each row's age current.
     await update($, rows, () => list)
@@ -245,10 +257,10 @@ export const register: Register = (on, options) => {
     const maxRows = Math.min(CARD_ROWS, e.props.floatRows - 2)
     if (columns < CARD_MIN_COLUMNS || maxRows < 4) return next(e)
 
-    const { Box, Client } = $.ui.resolve(e)
+    const { Box, Client, Text } = $.ui.resolve(e)
     const props: SwitcherProps = {
       rows: (await read($, rows)).slice(0, CARD_SESSIONS),
-      now: await $.clock.now(),
+      now: scannedAt === 0 ? await $.clock.now() : scannedAt,
       pageSize: recentCount,
       maxRows,
       columns,
@@ -269,15 +281,38 @@ export const register: Register = (on, options) => {
           borderColor="promptBorder"
           backgroundColor="inverseText"
         >
-          <Client key={SWITCHER} module="./switcher.tsx" props={props} />
+          {switcher.isResting() ? (
+            <Text dimColor>{CHIP}</Text>
+          ) : (
+            <Client key={switcher.key()} module="./switcher.tsx" props={props} />
+          )}
         </Box>
       </Box>
     )
   })
 
+  // The switcher's module failed on the surface: most often the app was too
+  // busy to hear its answer in time. The engine draws the cell again once
+  // this returns, and the chip is plain text in that drawing, so the app's
+  // line of error goes. A timer then mounts the module anew.
+  on('ui.fault', async ($, e, next) => {
+    const wait = switcher.fault(e.element, await $.clock.now())
+    if (wait === undefined) return next(e)
+    $.ui.log(
+      `recent-sessions: the switcher failed (${e.phase}: ${e.reason}); mounting it again in ${wait / 1000} s`,
+      { to: 'debug' },
+    )
+    $.clock.after(wait, () => {
+      switcher.wake()
+      $.ui.invalidate('ui.render')
+    })
+
+    return next(e)
+  })
+
   on('ui.message', async ($, e, next) => {
     const data: unknown = e.data
-    if (e.element === SWITCHER && typeof data === 'object' && data !== null) {
+    if (switcher.owns(e.element) && typeof data === 'object' && data !== null) {
       const { type, id } = data as { type?: unknown; id?: unknown }
       if (type === 'opened') void refresh($)
       if (type === 'open' && typeof id === 'string' && /^local_[0-9a-f-]{36}$/.test(id)) {
