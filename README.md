@@ -9,6 +9,10 @@ The desktop app's sidebar groups sessions by project, and a mod cannot change
 the sidebar. This puts a cross-project list where you already are: next to
 the prompt.
 
+<img src="docs/chip.png" width="723" alt="The open list above the message box: recent sessions from every project, each with a status mark, its project and its age, then a pager and a legend">
+
+<sub>Made-up sessions. The picture is drawn from the mod's own code, not captured from the app: see <a href="docs/preview">docs/preview</a>.</sub>
+
 Unofficial: not made by or affiliated with Anthropic.
 
 ## Install
@@ -148,6 +152,16 @@ Validate and test with the engine the desktop app runs, not with an older
 
 To try a change, name your checkout in `CLAUDE_CODE_PLUGIN_DIRS` (in the
 `env` block of `~/.claude/settings.json`) and start a session.
+
+The README's picture is drawn by `docs/preview/render.py`. It runs
+`hooks/switcher.tsx` on the made-up sessions in
+`docs/preview/sample-sessions.json` and paints the lines it gets, so redraw
+it after a change to what the chip shows. It needs Node with the `typescript`
+package, Pillow and the macOS system fonts.
+
+```bash
+python3 docs/preview/render.py
+```
 
 ## License
 

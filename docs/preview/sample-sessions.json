@@ -1,0 +1,142 @@
+[
+  {
+    "title": "Migrate orders table to UUID keys",
+    "project": "api",
+    "ageMinutes": 0,
+    "status": "waiting",
+    "detail": "Run the migration before or after the deploy?"
+  },
+  {
+    "title": "Checkout redesign: cart drawer",
+    "project": "storefront",
+    "ageMinutes": 3,
+    "status": "working",
+    "detail": ""
+  },
+  {
+    "title": "Fix flaky upload test",
+    "project": "api",
+    "ageMinutes": 9,
+    "status": "done",
+    "detail": "Fixed the race in the upload test; the suite is green"
+  },
+  {
+    "title": "Offline mode for the notes screen",
+    "project": "mobile-app",
+    "ageMinutes": 24,
+    "status": "review",
+    "detail": "Pull request is up with the offline cache and its tests"
+  },
+  {
+    "title": "Weekly dependency update",
+    "project": "storefront",
+    "ageMinutes": 41,
+    "status": "new",
+    "detail": "Bumped 6 packages; all checks pass"
+  },
+  {
+    "title": "Write the 2.4 release notes",
+    "project": "docs",
+    "ageMinutes": 60,
+    "status": "done",
+    "detail": "Release notes drafted from the merged pull requests"
+  },
+  {
+    "title": "Dark mode for settings",
+    "project": "mobile-app",
+    "ageMinutes": 80,
+    "status": "waiting",
+    "detail": "Use the system accent color or the brand one?"
+  },
+  {
+    "title": "Search results ranking",
+    "project": "storefront",
+    "ageMinutes": 120,
+    "status": "done",
+    "detail": "Ranking now weighs recent sales; tests added"
+  },
+  {
+    "title": "Rate limiting middleware",
+    "project": "api",
+    "ageMinutes": 180,
+    "status": "done",
+    "detail": "Added a token bucket limiter behind a flag"
+  },
+  {
+    "title": "Nightly link check",
+    "project": "docs",
+    "ageMinutes": 300,
+    "status": "new",
+    "detail": "2 broken links found in the guides"
+  },
+  {
+    "title": "Onboarding copy pass",
+    "project": "mobile-app",
+    "ageMinutes": 420,
+    "status": "done",
+    "detail": "Shortened all five screens"
+  },
+  {
+    "title": "Plan the Q1 reading list",
+    "project": "notes",
+    "ageMinutes": 1440,
+    "status": "done",
+    "detail": "Twelve books, grouped by topic"
+  },
+  {
+    "title": "Image pipeline: AVIF support",
+    "project": "storefront",
+    "ageMinutes": 1620,
+    "status": "done",
+    "detail": "AVIF is served where the browser accepts it"
+  },
+  {
+    "title": "Product page skeleton loaders",
+    "project": "storefront",
+    "ageMinutes": 2880,
+    "status": "done",
+    "detail": "Skeletons for the gallery"
+  },
+  {
+    "title": "API reference for webhooks",
+    "project": "docs",
+    "ageMinutes": 3180,
+    "status": "review",
+    "detail": "Reference pages generated; examples need a read"
+  },
+  {
+    "title": "Gift card support",
+    "project": "storefront",
+    "ageMinutes": 4320,
+    "status": "waiting",
+    "detail": "Should a gift card cover shipping too?"
+  },
+  {
+    "title": "Push notification settings",
+    "project": "mobile-app",
+    "ageMinutes": 4440,
+    "status": "done",
+    "detail": "Per-topic toggles shipped"
+  },
+  {
+    "title": "Payment provider sandbox setup",
+    "project": "api",
+    "ageMinutes": 5760,
+    "status": "done",
+    "detail": "Sandbox keys wired into CI"
+  },
+  {
+    "title": "Tax rules for EU orders",
+    "project": "storefront",
+    "ageMinutes": 7200,
+    "status": "done",
+    "detail": "VAT by destination country"
+  },
+  {
+    "title": "Meeting notes cleanup",
+    "project": "notes",
+    "ageMinutes": 8640,
+    "status": "done",
+    "detail": "Merged duplicates, added tags"
+  }
+]
