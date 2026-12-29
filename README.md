@@ -143,8 +143,9 @@ hooks and calls.
 ## Develop
 
 The mod is one hooks module (`hooks/register.tsx`), one surface module that
-draws the chip and its list (`hooks/switcher.tsx`), and the parsing they
-share (`hooks/parse.ts`). `types/index.d.ts` is its state contract.
+draws the chip and its list (`hooks/switcher.tsx`), the parsing they share
+(`hooks/parse.ts`) and the rule for starting the chip again after the app
+unmounts it (`hooks/restart.ts`). `types/index.d.ts` is its state contract.
 
 Validate and test with the engine the desktop app runs, not with an older
 `claude` on your PATH. The app's engine is at
@@ -160,6 +161,14 @@ Validate and test with the engine the desktop app runs, not with an older
 
 To try a change, name your checkout in `CLAUDE_CODE_PLUGIN_DIRS` (in the
 `env` block of `~/.claude/settings.json`) and start a session.
+
+`tsc -p .` type-checks the mod once the engine has loaded your checkout that
+way: it writes `.claude-plugin/types/`, which `tsconfig.json` extends. Before
+that, `tsc` reports that file as missing and checks nothing useful.
+
+When the chip fails in the app, the app logs why in
+`~/Library/Logs/Claude/claude.ai-web.log`, on lines with
+`engine surface: Client`.
 
 The README's picture is drawn by `docs/preview/render.py`. It runs
 `hooks/switcher.tsx` on the made-up sessions in
